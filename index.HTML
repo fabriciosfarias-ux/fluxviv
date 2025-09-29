@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Construtora Viverde</title>
+  <style>
+    .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+
+    /* Força o rótulo Subsídio sem recuo/indentação à esquerda */
+    #lblSubsidio{margin-left:0!important;padding-left:0!important;text-indent:0!important;display:block}
+
+    :root{
+      --bg:#ffffff;
+      --text:#222;
+      --muted:#555;
+      --brand:#2d6cdf;
+      --soft:#f6f8fb;
+      --line:#e5e7eb;
+      --ok:#059669;
+      --warn:#d97706;
+      --bad:#dc2626;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:var(--text)}
+    .container{max-width:1100px;margin:24px auto;padding:0 16px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.06);margin-bottom:16px}
+    .section{padding:16px 18px;border-bottom:1px solid var(--line)}
+    .section:last-child{border-bottom:none}
+    h1{font-size:24px;margin:8px 0 14px}
+    h2{font-size:16px;margin:0 0 10px}
+    label{display:block;font-size:12px;color:var(--muted);margin:6px 0 4px}
+    input[type="text"], input[type="number"]{width:100%;padding:8px 10px;border:1px solid #cfd8e3;border-radius:8px;font-size:13px;background:#fff}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .flex{display:flex;gap:8px;align-items:center}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .btn{padding:10px 12px;border-radius:10px;border:1px solid #cfd8e3;background:#fff;cursor:pointer;font-weight:600;font-size:12px}
+    .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#f8fafc;border:1px solid var(--line);color:#111827;font-size:12px}
+    .note{font-size:12px;color:#374151}
+    .warn{color:var(--warn)} .bad{color:var(--bad)} .ok{color:var(--ok)}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+    th:first-child,td:first-child{text-align:left}
+    .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .kpi .box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px}
+    .kpi .label{font-size:11px;color:#6b7280}
+    .kpi .value{font-size:16px;font-weight:700;margin-top:2px}
+    @media (max-width:780px){.grid,.row,.kpi{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Simulador Fluxo – Viverde</h1>
+
+    <div class="card">
+      <div class="section">
+        <h2>Dados da Proposta</h2>
+        <div class="row3">
+          <div>
+            <label>Valor do imóvel (R$)</label>
+            <input id="valorImovel" type="text" inputmode="decimal" placeholder="0,00" />
+          </div>
+          <div>
+            <label>Máximo financiado CAIXA (R$)</label>
+            <input id="financiamentoMax" type="text" inputmode="decimal" placeholder="0,00" />
+          </div>
+          <div>
+            <label>Subsídio MCMV (R$)</label>
+            <input id="subsidioMcmv" type="text" inputmode="decimal" placeholder="0,00" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>ATO (R$)</label>
+            <input id="entradaCliente" type="text" inputmode="decimal" placeholder="0,00" />
+          </div>
+          <div>
+            <label>Renda mensal do cliente (R$)</label>
+            <input id="rendaCliente" type="text" inputmode="decimal" placeholder="0,00" />
+          </div>
+        </div>
+
+        <!-- Bloco de Taxa de juros e IGP-M removido -->
+
+        <div class="flex" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap">
+          <div class="flex">
+            <input id="aceitaComissao" type="checkbox" />
+            <label for="aceitaComissao" style="margin:0 0 0 4px">Corretor aceita parcelar comissão (libera até 16% do imóvel)</label>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btnIdeal">Ideal (48 meses)</button>
+            <button class="btn" id="btnMax">Máximo (até 72 meses)</button>
+            <button class="btn primary" id="btnCalcular">Calcular</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Regras</h2>
+        <div class="note">• Parcela MENOR que <b>15%</b> da renda do cliente.<br/>
+• Valor máximo da entrada a prazo: <b>12,5%</b> do imóvel (até <b>16%</b> se o corretor parcelar a comissão).<br/>
+• Parcela exibida conta com <b>20%</b> de desconto se paga até o vencimento.<br/>
+• As parcelas serão corrigidas <b>ANUALMENTE</b> pelo IPGPM.<br/></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section">
+        <h2>Resumo (Crédito sujeito a aprovação)</h2>
+        <div class="kpi">
+          <div class="box"><div class="label">Entrada necessária</div><div class="value" id="kpiEntradaNec">–</div></div>
+          <div class="box"><div class="label">Saldo a parcelar</div><div class="value" id="kpiSaldo">–</div></div>
+          <div class="box"><div class="label">Limite por renda (15%)</div><div class="value" id="kpiLimiteRenda">–</div></div>
+        </div>
+        <div class="kpi" style="margin-top:10px">
+          <div class="box"><div class="label">Prazo escolhido (meses)</div><div class="value" id="kpiPrazo">–</div></div>
+          <div class="box"><div class="label">Parcela (cheia)</div><div class="value" id="kpiParcela">–</div></div>
+          <div class="box"><div class="label">Parcela c/ desconto (20%)</div><div class="value" id="kpiParcelaDesc">–</div></div>
+        </div>
+        <div id="alerts" style="margin-top:10px"></div>
+      </div>
+
+      <div class="section">
+        <h2>Simulação detalhada</h2>
+        <div class="row">
+          <div>
+            <label>Prazo (meses)</label>
+            <input id="prazoMeses" type="number" min="1" max="72" step="1" value="60" />
+            <div class="note">Ideal: 48 &nbsp;|&nbsp; Máx.: 72</div>
+          </div>
+          <div>
+            <label>Dia de vencimento</label>
+            <input id="diaVenc" type="number" min="1" max="28" value="10" />
+            <div class="note">Desconto de 20% se pago até o vencimento</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="max-height:380px;overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Parcela</th>
+              <th>Parcela c/ desconto</th>
+              <th>Juros</th>
+              <th>Amortização</th>
+              <th>Saldo devedor</th>
+            </tr>
+          </thead>
+          <tbody id="tabela"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Utilidades ----------
+    document.addEventListener('DOMContentLoaded',()=>{
+      const lbl=document.getElementById('lblSubsidio');
+      if(lbl){ lbl.textContent='Subsídio MCMV (R$)'; }
+    });
+    function fmt(n){
+      if(!isFinite(n)) return '–';
+      return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    }
+    function parseBR(v){
+      if(typeof v!=='string') return 0;
+      const s = v.replace(/\./g,'').replace(/,/g,'.').replace(/[^0-9.\-]/g,'');
+      const x = parseFloat(s);
+      return isNaN(x) ? 0 : x;
+    }
+    function monthlyRateFromAnnual(annualPct){
+      const a = (annualPct||0)/100;
+      return Math.pow(1+a,1/12)-1;
+    }
+    function pmt(rate,nper,pv){
+      if(nper<=0) return 0;
+      if(rate===0) return pv/nper;
+      return (rate*pv)/(1-Math.pow(1+rate,-nper));
+    }
+
+    // ---------- Constantes ----------
+    const JUROS_AA_FIXO = 18;        // % a.a.
+    const IGPM_AA_FIXO  = 7;         // % a.a.
+    const ACRESCIMO     = 0.25;      // +25% apresentação
+    const DESCONTO      = 0.20;      // -20% pontual
+    const PRAZO_MAX     = 72;
+    const PRAZO_IDEAL   = 48;
+
+    
+    // ---------- Máscara BRL nos inputs ----------
+    function formatarMoedaBR(input) {
+      let v = input.value;
+      // Remove tudo que não é dígito
+      v = v.replace(/\D/g, '');
+      if(v === '') {
+        input.value = '';
+        return;
+      }
+      // Converte para centavos e aplica 2 casas
+      v = (parseInt(v,10)/100).toFixed(2);
+      // Troca ponto decimal por vírgula
+      v = v.replace('.', ',');
+      // Adiciona pontos de milhar
+      v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      input.value = v;
+    }
+
+    function aplicarMascaraBRL(){
+      ['valorImovel','financiamentoMax','subsidioMcmv','entradaCliente','rendaCliente'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){
+          // Formata enquanto digita
+          el.addEventListener('input', ()=>{ formatarMoedaBR(el); simular(); });
+          // Formata ao carregar se já houver valor
+          if(el.value && el.value.trim()!==''){ formatarMoedaBR(el); }
+        }
+      });
+    }
+
+    // ---------- Cálculos ----------
+    function calcSaldoParcelar(valorImovel, financiamentoMax, entradaCliente, subsidio, aceita16){
+      const entradaNec = Math.max(0, valorImovel - financiamentoMax - subsidio);
+      const faltaEntrada = Math.max(0, entradaNec - entradaCliente);
+      const limitePct = aceita16 ? 0.16 : 0.125;
+      const limiteValor = valorImovel * limitePct;
+      return { entradaNec, faltaEntrada, limiteValor };
+    }
+
+    function simular(){
+      // Entradas
+      const vImovel = parseBR(document.getElementById('valorImovel').value);
+      const finMax  = parseBR(document.getElementById('financiamentoMax').value);
+      const entDisp = parseBR(document.getElementById('entradaCliente').value);
+      const subsidio = parseBR(document.getElementById('subsidioMcmv').value);
+      const renda   = parseBR(document.getElementById('rendaCliente').value);
+      const aceita16= document.getElementById('aceitaComissao').checked;
+      let prazo     = Math.min(PRAZO_MAX, Math.max(1, Math.round(+document.getElementById('prazoMeses').value || PRAZO_IDEAL)));
+
+      const { entradaNec, faltaEntrada, limiteValor } = calcSaldoParcelar(vImovel, finMax, entDisp, subsidio, aceita16);
+      const saldoParcelar = faltaEntrada;
+
+      const i = monthlyRateFromAnnual(JUROS_AA_FIXO);
+      const limiteRendaParcela = renda * 0.15;
+
+      function parcelaCheia(n){ return pmt(i, n, saldoParcelar); }
+      function parcelaApresentacao(n){ return parcelaCheia(n) * (1 + ACRESCIMO); }
+
+      // Encontrar prazo que caiba em 15% da renda (considerando a parcela com +25%)
+      function encontrarPrazoQueCabe(prazoBase){
+        let n = prazoBase;
+        let p = parcelaApresentacao(n);
+        if(p <= limiteRendaParcela) return { n, p };
+        for(let m=n+1; m<=PRAZO_MAX; m++){
+          const px = parcelaApresentacao(m);
+          if(px <= limiteRendaParcela) return { n:m, p:px };
+        }
+        return { n: prazoBase, p };
+      }
+
+      const encaixe = encontrarPrazoQueCabe(prazo);
+      prazo = encaixe.n;
+      let parcelaBase = parcelaApresentacao(prazo);
+
+      // KPIs
+      document.getElementById('kpiEntradaNec').textContent = fmt(entradaNec);
+      document.getElementById('kpiSaldo').textContent = fmt(saldoParcelar);
+      document.getElementById('kpiLimiteRenda').textContent = fmt(limiteRendaParcela);
+      document.getElementById('kpiPrazo').textContent = isFinite(prazo) ? prazo : '–';
+      document.getElementById('kpiParcela').textContent = fmt(parcelaBase);
+      document.getElementById('kpiParcelaDesc').textContent = fmt(parcelaBase*(1-DESCONTO));
+
+      // Alertas
+      const alerts = [];
+      const dentroPct = saldoParcelar <= (limiteValor + 1e-6);
+      if(!dentroPct){
+        alerts.push('<div class="bad">Saldo a parcelar ('+fmt(saldoParcelar)+') excede o limite permitido de '+fmt(limiteValor)+' ('+(aceita16?'16%':'12,5%')+' do imóvel).</div>');
+      }else{
+        alerts.push('<div class="ok">Saldo a parcelar dentro do limite ('+(aceita16?'16%':'12,5%')+').</div>');
+      }
+      if(parcelaBase > limiteRendaParcela + 1e-6){
+        alerts.push('<div class="bad">Parcela projetada ('+fmt(parcelaBase)+') supera 15% da renda ('+fmt(limiteRendaParcela)+').</div>');
+      }else if(prazo>PRAZO_IDEAL){
+        alerts.push('<div class="warn">Atenção, prazo de '+prazo+' meses, acima do ideal de 48.</div>');
+      }else{
+        alerts.push('<div class="ok">Parcela dentro de 15% da renda no prazo ideal.</div>');
+      }
+      document.getElementById('alerts').innerHTML = alerts.join('');
+
+      // Tabela
+      const tbody = document.getElementById('tabela');
+      tbody.innerHTML = '';
+      if(saldoParcelar<=0 || prazo<=0){ return; }
+
+      let saldo = saldoParcelar;
+      let parcelaAtual = parcelaBase; // com +25%
+      const igpmFactor = 1 + (IGPM_AA_FIXO/100);
+
+      for(let k=1; k<=prazo; k++){
+        if(k>1 && (k-1)%12===0){
+          parcelaAtual *= igpmFactor; // reajuste anual IGP-M
+        }
+        const juros = saldo * i;
+        let amort = parcelaAtual - juros;
+
+        if(k===prazo){
+          // Ajuste final para quitar saldo (mantendo apresentação)
+          if(amort < saldo){
+            const ajuste = saldo - amort;
+            parcelaAtual += ajuste;
+            amort += ajuste;
+          }else if(amort > saldo){
+            amort = saldo;
+            parcelaAtual = juros + amort;
+          }
+        }
+
+        saldo = Math.max(0, saldo - amort);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>'+k+'</td>'
+                     + '<td>'+fmt(parcelaAtual)+'</td>'
+                     + '<td>'+fmt(parcelaAtual*(1-DESCONTO))+'</td>'
+                     + '<td>'+fmt(juros)+'</td>'
+                     + '<td>'+fmt(amort)+'</td>'
+                     + '<td>'+fmt(saldo)+'</td>';
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Eventos
+    function bindAuto(){
+      ['valorImovel','financiamentoMax','subsidioMcmv','entradaCliente','rendaCliente','prazoMeses','diaVenc','aceitaComissao']
+        .forEach(id=>{
+          const el = document.getElementById(id);
+          if(!el) return;
+          el.addEventListener('input', simular);
+          el.addEventListener('change', simular);
+        });
+      document.getElementById('btnIdeal').addEventListener('click', ()=>{
+        document.getElementById('prazoMeses').value = 48; simular();
+      });
+      document.getElementById('btnMax').addEventListener('click', ()=>{
+        document.getElementById('prazoMeses').value = 72; simular();
+      });
+      document.getElementById('btnCalcular').addEventListener('click', simular);
+    }
+    bindAuto();
+    aplicarMascaraBRL();
+    simular();
+  </script>
+</body>
+</html>
